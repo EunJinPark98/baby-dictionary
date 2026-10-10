@@ -6,7 +6,7 @@ export const VACCINE_STATUS_LABELS: Record<VaccineStatus, string> = {
   done: "완료",
   due: "지금 권장 시기",
   soon: "곧 다가와요",
-  check: "확인이 필요해요",
+  check: "기록 전",
   later: "예정",
 };
 

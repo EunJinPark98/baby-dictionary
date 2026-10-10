@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const dir = "supabase/migrations";
 const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort().map((f) => `${dir}/${f}`);
-files.push("supabase/seed.sql");
+files.push("supabase/seed.sql", "supabase/seed_food_more.sql");
 const header = `-- =============================================================================
 -- 아기별 지도 — Supabase 전체 설정 (자동 생성 파일, 직접 수정하지 마세요)
 -- 생성: npm run db:bundle  /  포함: ${files.join(", ")}

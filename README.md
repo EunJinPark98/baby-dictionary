@@ -85,6 +85,7 @@ Supabase 환경변수가 없어도 빌드와 공개 페이지 렌더링은 동�
      psql "<connection string>" -f supabase/seed.sql   # 샘플 콘텐츠
      ```
      (로컬 Supabase 사용 시 `npx supabase init` 후 `npx supabase db reset` 이 마이그레이션+seed 를 함께 실행)
+   - **이미 seed 를 실행한 프로젝트**: 이유식 재료·레시피 추가분 `supabase/seed_food_more.sql` 만 SQL Editor 에서 한 번 더 실행하세요 (여러 번 실행해도 안전, 샘플 데이터).
 3. **RLS 검증 (권장)**: SQL Editor 에서 `supabase/tests/rls_check.sql` 실행 → `RLS OK`, `RLS owner OK`, `RLS admin OK`, `RLS anon OK`, `RLS account deletion OK` NOTICE 확인. (트랜잭션 롤백되어 데이터가 남지 않음)
 4. **Auth → URL Configuration**
    - Site URL: 배포 도메인 (예: `https://your-domain.com`)

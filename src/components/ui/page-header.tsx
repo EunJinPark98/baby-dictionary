@@ -1,5 +1,5 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { BackButton } from "./back-button";
 
 interface PageHeaderProps {
   title: ReactNode;
@@ -14,15 +14,9 @@ interface PageHeaderProps {
 /** 페이지 제목: 금빛 그라데이션 명조(고운바탕) + 금빛 eyebrow */
 export function PageHeader({ title, description, eyebrow, icon, back, action }: PageHeaderProps) {
   return (
-    <header className="mb-6">
-      {back ? (
-        <Link
-          href={back.href}
-          className="-ml-2 mb-2 inline-flex min-h-11 items-center gap-1 rounded-xl px-2 text-sm font-medium text-ink-faint hover:text-gold-700"
-        >
-          <span aria-hidden>‹</span> {back.label ?? "뒤로"}
-        </Link>
-      ) : null}
+    // 뒤로가기는 화면에 고정되므로, 처음 위치에서 제목과 겹치지 않게 그만큼 띄운다.
+    <header className={back ? "mb-6 pt-12" : "mb-6"}>
+      {back ? <BackButton fallbackHref={back.href} label={back.label ? `뒤로 (${back.label})` : "뒤로"} /> : null}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           {eyebrow ? <p className="mb-1 text-[13px] font-bold tracking-[0.08em] text-gold-400">{eyebrow}</p> : null}

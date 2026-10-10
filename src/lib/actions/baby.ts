@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { RedirectType, redirect } from "next/navigation";
 import { todayIsoDate } from "@/lib/date/date-only";
 import { PHOTO_BUCKET, SELECTED_BABY_COOKIE, getCurrentUser, requireUser } from "@/lib/queries/baby";
 import { createClient } from "@/lib/supabase/server";
@@ -49,7 +49,8 @@ export async function createBaby(_prev: ActionState, formData: FormData): Promis
 
   (await cookies()).set(SELECTED_BABY_COOKIE, data.id, COOKIE_OPTIONS);
   revalidatePath("/", "layout");
-  redirect("/today?welcome=1");
+  // 등록 화면을 기록에서 바꿔치기해 뒤로가기로 다시 등록 화면에 오지 않게 한다.
+  redirect("/today?welcome=1", RedirectType.replace);
 }
 
 export async function updateBaby(babyId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {

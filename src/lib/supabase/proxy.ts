@@ -45,7 +45,8 @@ export async function updateSession(request: NextRequest) {
     return withPrivacyHeaders(redirectWithCookies(url, response), true);
   }
 
-  if (isLoggedIn && (pathname === "/" || (!isGuest && matchesPrefix(pathname, AUTH_PAGES)))) {
+  // 첫 화면("/")은 리다이렉트하지 않는다: 리다이렉트하면 브라우저 뒤로가기가 /today 로 되튕겨 갇힌다.
+  if (isLoggedIn && !isGuest && matchesPrefix(pathname, AUTH_PAGES)) {
     const url = request.nextUrl.clone();
     url.pathname = "/today";
     url.search = "";

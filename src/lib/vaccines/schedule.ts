@@ -89,8 +89,10 @@ export function buildVaccineSchedule<T extends VaccineScheduleInput>(
 }
 
 export interface GroupedSchedule<T extends VaccineScheduleInput> {
-  /** 지금 확인할 접종: check + due + soon */
-  toCheck: ScheduledVaccine<T>[];
+  /** 지금 시기에 맞을 접종: 권장 기간 안(due) → 곧 다가옴(soon) */
+  now: ScheduledVaccine<T>[];
+  /** 권장 기간이 지났는데 기록이 없는 접종 (이미 맞았는데 기록만 안 했을 수 있음) */
+  missed: ScheduledVaccine<T>[];
   later: ScheduledVaccine<T>[];
   done: ScheduledVaccine<T>[];
 }
@@ -98,21 +100,19 @@ export interface GroupedSchedule<T extends VaccineScheduleInput> {
 export function groupVaccineSchedule<T extends VaccineScheduleInput>(
   schedule: readonly ScheduledVaccine<T>[],
 ): GroupedSchedule<T> {
-  const statusRank: Record<VaccineStatus, number> = { check: 0, due: 1, soon: 2, later: 3, done: 4 };
-  const toCheck = schedule
-    .filter((s) => s.status === "check" || s.status === "due" || s.status === "soon")
-    .sort((a, b) => statusRank[a.status] - statusRank[b.status] || compareIsoDate(a.recommendedFrom, b.recommendedFrom));
+  const byStatus = (status: VaccineStatus) => schedule.filter((s) => s.status === status);
   return {
-    toCheck,
-    later: schedule.filter((s) => s.status === "later"),
-    done: schedule.filter((s) => s.status === "done"),
+    now: [...byStatus("due"), ...byStatus("soon")],
+    missed: byStatus("check"),
+    later: byStatus("later"),
+    done: byStatus("done"),
   };
 }
 
-/** 오늘 화면용: 가장 먼저 챙길 접종 1건 */
+/** 오늘 화면용: 지금 시기에 챙길 접종 1건 (지난 접종은 고르지 않는다) */
 export function pickNextVaccine<T extends VaccineScheduleInput>(
   schedule: readonly ScheduledVaccine<T>[],
 ): ScheduledVaccine<T> | null {
   const grouped = groupVaccineSchedule(schedule);
-  return grouped.toCheck[0] ?? grouped.later[0] ?? null;
+  return grouped.now[0] ?? grouped.later[0] ?? null;
 }

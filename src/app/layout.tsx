@@ -4,6 +4,7 @@ import { getSiteUrl } from "@/lib/env";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/seo";
 import { THEME_COLORS, THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
+import { NavigationTracker } from "@/components/ui/back-button";
 
 /** 별마마파파 브랜드 제목 서체 (별별 작명소와 동일) */
 const gowunBatang = Gowun_Batang({
@@ -47,7 +48,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        <NavigationTracker />
+        {children}
+      </body>
     </html>
   );
 }

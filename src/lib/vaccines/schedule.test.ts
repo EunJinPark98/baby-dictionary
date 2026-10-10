@@ -62,19 +62,26 @@ describe("buildVaccineSchedule", () => {
 });
 
 describe("groupVaccineSchedule / pickNextVaccine", () => {
-  it("puts check items first, then due, then soon", () => {
+  it("shows current vaccines first and keeps past unrecorded ones separate", () => {
     const dueNow = vaccine("due-now", [2, 0], [3, 0], 5);
     const soon = vaccine("soon", [3, 5], [3, 5], 6);
     // today 2026-03-10: bcg window ended (check), due-now 03-01~04-01 (due), soon 04-06 (27 days)
     const schedule = buildVaccineSchedule([soon, mmr, dueNow, bcg], "2026-01-01", "2026-03-10", []);
     const grouped = groupVaccineSchedule(schedule);
-    expect(grouped.toCheck.map((s) => [s.vaccine.id, s.status])).toEqual([
-      ["bcg", "check"],
+    expect(grouped.now.map((s) => [s.vaccine.id, s.status])).toEqual([
       ["due-now", "due"],
       ["soon", "soon"],
     ]);
+    expect(grouped.missed.map((s) => s.vaccine.id)).toEqual(["bcg"]);
     expect(grouped.later.map((s) => s.vaccine.id)).toEqual(["mmr"]);
-    expect(pickNextVaccine(schedule)?.vaccine.id).toBe("bcg");
+    expect(pickNextVaccine(schedule)?.vaccine.id).toBe("due-now");
+  });
+
+  it("never picks a past unrecorded vaccine for the today card", () => {
+    // today 2026-06-01: bcg window long over and not recorded → skip it, show upcoming mmr
+    const schedule = buildVaccineSchedule([bcg, mmr], "2026-01-01", "2026-06-01", []);
+    expect(groupVaccineSchedule(schedule).missed.map((s) => s.vaccine.id)).toEqual(["bcg"]);
+    expect(pickNextVaccine(schedule)?.vaccine.id).toBe("mmr");
   });
 
   it("returns the next later vaccine when nothing needs checking", () => {

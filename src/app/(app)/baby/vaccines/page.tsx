@@ -40,7 +40,7 @@ export default async function VaccinesPage({ searchParams }: PageProps<"/baby/va
   const referenceDates = [...new Set(vaccines.map((v) => v.data_reference_date))];
   const hasSample = vaccines.some((v) => v.is_sample);
   const savedVaccine = typeof params.saved === "string" ? vaccines.find((v) => v.id === params.saved) : undefined;
-  const checkCount = grouped.toCheck.filter((s) => s.status === "check").length;
+  const missedCount = grouped.missed.length;
 
   const renderItem = (item: ScheduledVaccine<VaccineRow>) => (
     <VaccineItem
@@ -83,29 +83,14 @@ export default async function VaccinesPage({ searchParams }: PageProps<"/baby/va
         </div>
       ) : (
         <>
-          <SectionTitle>확인할 접종</SectionTitle>
-          {grouped.toCheck.length === 0 ? (
-            <p className="rounded-2xl bg-surface/70 px-4 py-4 text-sm text-ink-soft">지금 확인할 접종이 없어요. 👍</p>
+          <SectionTitle>지금 시기 접종</SectionTitle>
+          {grouped.now.length === 0 ? (
+            <p className="rounded-2xl bg-surface/70 px-4 py-4 text-sm text-ink-soft">
+              지금 시기에 맞을 접종이 없어요.
+              {grouped.later[0] ? ` 다음 접종은 ${grouped.later[0].vaccine.name} ${grouped.later[0].vaccine.dose_label} (${formatDotDate(grouped.later[0].recommendedFrom)}부터)이에요.` : ""}
+            </p>
           ) : (
-            <>
-              {checkCount >= 2 ? (
-                <div className="mb-3 rounded-2xl border border-gold-100 bg-gold-50 p-4 text-sm text-ink-soft">
-                  <p>
-                    권장 시기가 지난 접종이 <strong className="text-ink">{checkCount}개</strong> 있어요. 이미 맞았다면 한 번에 기록할 수 있어요. (접종일은 권장 시작일로
-                    기록되며, 나중에 실제 날짜로 고칠 수 있어요.)
-                  </p>
-                  <BulkButton action={markPastVaccinesDone.bind(null, baby.id)} count={checkCount} />
-                </div>
-              ) : null}
-              <ul className="space-y-2">{grouped.toCheck.map(renderItem)}</ul>
-            </>
-          )}
-
-          <SectionTitle>완료 ✓</SectionTitle>
-          {grouped.done.length === 0 ? (
-            <p className="rounded-2xl bg-surface/70 px-4 py-4 text-sm text-ink-soft">아직 기록한 접종이 없어요.</p>
-          ) : (
-            <ul className="space-y-2">{grouped.done.map(renderItem)}</ul>
+            <ul className="space-y-2">{grouped.now.map(renderItem)}</ul>
           )}
 
           {grouped.later.length > 0 ? (
@@ -114,6 +99,36 @@ export default async function VaccinesPage({ searchParams }: PageProps<"/baby/va
               <ul className="space-y-2">{grouped.later.map(renderItem)}</ul>
             </>
           ) : null}
+
+          {missedCount > 0 ? (
+            <details className="group mt-10">
+              <summary className="flex min-h-12 items-center justify-between gap-3 rounded-2xl border border-line bg-surface/70 px-4 py-3">
+                <span className="min-w-0">
+                  <span className="block font-bold text-ink">지난 접종 기록하기 ({missedCount})</span>
+                  <span className="block text-[13px] text-ink-soft">권장 시기가 지났지만 기록이 없는 접종이에요. 이미 맞았다면 기록해 두세요.</span>
+                </span>
+                <span aria-hidden className="text-ink-faint transition-transform group-open:rotate-90">
+                  ›
+                </span>
+              </summary>
+              <div className="mt-3">
+                {missedCount >= 2 ? (
+                  <div className="mb-3 rounded-2xl border border-gold-100 bg-gold-50 p-4 text-sm text-ink-soft">
+                    <p>이미 모두 맞았다면 한 번에 기록할 수 있어요. (접종일은 권장 시작일로 기록되며, 나중에 실제 날짜로 고칠 수 있어요.)</p>
+                    <BulkButton action={markPastVaccinesDone.bind(null, baby.id)} count={missedCount} />
+                  </div>
+                ) : null}
+                <ul className="space-y-2">{grouped.missed.map(renderItem)}</ul>
+              </div>
+            </details>
+          ) : null}
+
+          <SectionTitle>완료 ✓</SectionTitle>
+          {grouped.done.length === 0 ? (
+            <p className="rounded-2xl bg-surface/70 px-4 py-4 text-sm text-ink-soft">아직 기록한 접종이 없어요.</p>
+          ) : (
+            <ul className="space-y-2">{grouped.done.map(renderItem)}</ul>
+          )}
         </>
       )}
 

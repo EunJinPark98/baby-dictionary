@@ -8,29 +8,45 @@ import { todayIsoDate, type IsoDate } from "@/lib/date/date-only";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createClient, type ServerSupabaseClient } from "@/lib/supabase/server";
 import type { BabyRow } from "@/lib/supabase/database.types";
-import type { User } from "@supabase/supabase-js";
 
 export const SELECTED_BABY_COOKIE = "bsm_baby";
 export const PHOTO_BUCKET = "baby-photos";
 const SIGNED_URL_TTL_SECONDS = 60 * 60;
 
-/** 현재 로그인 사용자 (없으면 null). 요청당 1회만 조회한다. */
-export const getCurrentUser = cache(async (): Promise<User | null> => {
+/** 화면과 서버 액션에서 쓰는 최소한의 사용자 정보 */
+export interface SessionUser {
+  id: string;
+  email: string | null;
+  is_anonymous: boolean;
+}
+
+/**
+ * 현재 사용자 (없으면 null). 요청당 1회만 조회한다.
+ * getClaims() 는 JWT 서명을 검증하며, 비대칭 서명 키를 쓰는 프로젝트에서는 Auth 서버 왕복 없이 끝나 화면이 빨라진다.
+ * (세션 갱신은 proxy 가 먼저 처리한다. 데이터 권한은 어차피 RLS 가 최종 강제)
+ */
+export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  return data.user ?? null;
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims?.sub) return null;
+  return {
+    id: claims.sub,
+    email: typeof claims.email === "string" && claims.email ? claims.email : null,
+    is_anonymous: claims.is_anonymous === true,
+  };
 });
 
 /** 세션(이메일 계정 또는 게스트)이 없으면 생년월일 입력 화면으로 보낸다. */
-export const requireUser = cache(async (): Promise<User> => {
+export const requireUser = cache(async (): Promise<SessionUser> => {
   const user = await getCurrentUser();
   if (!user) redirect("/onboarding");
   return user;
 });
 
 /** 생년월일만 입력하고 시작한 게스트(Supabase 익명 로그인) 인지 */
-export function isGuestUser(user: User): boolean {
-  return user.is_anonymous === true;
+export function isGuestUser(user: SessionUser): boolean {
+  return user.is_anonymous;
 }
 
 export const getBabies = cache(async (): Promise<BabyRow[]> => {
@@ -42,7 +58,7 @@ export const getBabies = cache(async (): Promise<BabyRow[]> => {
 
 export interface BabyContext {
   supabase: ServerSupabaseClient;
-  user: User;
+  user: SessionUser;
   babies: BabyRow[];
   baby: BabyRow;
   today: IsoDate;

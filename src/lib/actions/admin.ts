@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { CONTENT_CACHE_TAG } from "@/lib/supabase/public";
 import { notFound, redirect } from "next/navigation";
 import { getAdminConfig, getEditableFields } from "@/lib/admin/config";
 import { adminTable } from "@/lib/admin/db";
@@ -86,6 +87,7 @@ export async function saveContent(key: string, id: string | null, _prev: ActionS
     }
   }
 
+  updateTag(CONTENT_CACHE_TAG);
   revalidatePath("/", "layout");
   redirect(`/admin/${config.key}?saved=1`);
 }
@@ -98,6 +100,7 @@ export async function deleteContent(key: string, id: string): Promise<void> {
   if (!error && config.contentType) {
     await supabase.from("content_source_relations").delete().eq("content_type", config.contentType).eq("content_id", id);
   }
+  updateTag(CONTENT_CACHE_TAG);
   revalidatePath("/", "layout");
   redirect(`/admin/${config.key}${error ? "?error=delete" : "?deleted=1"}`);
 }

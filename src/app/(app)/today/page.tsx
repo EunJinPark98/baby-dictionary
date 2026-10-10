@@ -142,12 +142,12 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
             emoji="💉"
             label="예방접종"
             tone="sky"
-            highlight={nextVaccine && nextVaccine.status !== "later" ? "확인해요" : null}
+            highlight={nextVaccine && nextVaccine.status === "due" ? "지금 시기" : nextVaccine?.status === "soon" ? "곧 다가와요" : null}
             title={
               nextVaccine
                 ? `${nextVaccine.vaccine.name} ${nextVaccine.vaccine.dose_label}`.trim()
                 : vaccines.length > 0
-                  ? "예정된 접종을 모두 기록했어요"
+                  ? "지금 시기에 맞을 접종이 없어요"
                   : "접종 일정 보기"
             }
             description={nextVaccine ? describeVaccineTiming(nextVaccine) : null}
