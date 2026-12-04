@@ -86,6 +86,9 @@ Supabase 환경변수가 없어도 빌드와 공개 페이지 렌더링은 동�
      ```
      (로컬 Supabase 사용 시 `npx supabase init` 후 `npx supabase db reset` 이 마이그레이션+seed 를 함께 실행)
    - **이미 seed 를 실행한 프로젝트**: 이유식 재료·레시피 추가분 `supabase/seed_food_more.sql` 만 SQL Editor 에서 한 번 더 실행하세요 (여러 번 실행해도 안전, 샘플 데이터).
+   - **이미 운영 중인 프로젝트 업데이트**: `supabase/updates/` 의 파일을 날짜 순서대로 SQL Editor 에서 한 번씩 실행하세요.
+     - `2026-12-04_care_guides.sql` — 생활 백과(수유·수면·건강·돌봄) 테이블과 샘플 콘텐츠. 실행 전에도 사이트는 동작하며 생활 백과 섹션만 "준비 중"으로 보여요.
+     - 새 업데이트 파일은 `npm run db:bundle` 이 `scripts/bundle-sql.mjs` 의 `UPDATES` 목록으로 만듭니다.
 3. **RLS 검증 (권장)**: SQL Editor 에서 `supabase/tests/rls_check.sql` 실행 → `RLS OK`, `RLS owner OK`, `RLS admin OK`, `RLS anon OK`, `RLS account deletion OK` NOTICE 확인. (트랜잭션 롤백되어 데이터가 남지 않음)
 4. **Auth → URL Configuration**
    - Site URL: 배포 도메인 (예: `https://your-domain.com`)
@@ -181,9 +184,18 @@ supabase/
 
 ---
 
+## 정보 구조 (아기 정보 → 그 월령의 모든 정보)
+
+| 입구 | 내용 |
+| --- | --- |
+| `/today` | 생년월일로 계산한 오늘의 요약 카드(발달·이유식·놀이·접종·수면·건강·생활·안전) + **N개월 백과 한눈에 보기** |
+| `/guide/{n}-month-development` | **그 달의 모든 것**: 발달 → 수유 → 이유식 → 수면 → 놀이 → 건강 → 돌봄 → 예방접종 → 안전 (목차 칩으로 이동) |
+| `/care` | 생활 백과: 수유·수면·건강·돌봄을 월령·분류별로. 건강 항목에는 "이럴 땐 진료 상담" 신호 표시 |
+| `/week`, `/map`, `/food`, `/play`, `/safety`, `/baby/*` | 주차별 가이드, 성장지도, 이유식, 놀이, 안전, 우리 아기 기록 |
+
 ## 다음 개발 우선순위
 
-1. **콘텐츠 검증**: 예방접종 일정을 질병관리청 최신 표준예방접종일정표로 검증 → `data_reference_date`/`reviewed_at` 입력, `is_sample` 해제. 발달·이유식·안전 콘텐츠 전문가 검토.
+1. **콘텐츠 검증**: 예방접종 일정을 질병관리청 최신 표준예방접종일정표로 검증 → `data_reference_date`/`reviewed_at` 입력, `is_sample` 해제. 발달·이유식·안전·**생활 백과(특히 건강의 진료 신호)** 콘텐츠 전문가 검토.
 2. 주차별 가이드(현재 일부 주차만) 0~52주 전체 작성.
 3. 비밀번호 재설정, 계정 탈퇴(데이터 일괄 삭제) 화면.
 4. 첫돌 "첫 번째 성장지도" 이미지/PDF 공유 (`baby_milestones` 기반).

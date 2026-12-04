@@ -20,6 +20,37 @@ export function selectForMonth<T extends MonthRanged>(items: readonly T[], month
 }
 
 /**
+ * key 순서대로 묶는다. order 에 없는 key 의 항목은 버리고, 빈 그룹은 제외한다.
+ * (예: 생활 백과를 수유 → 수면 → 건강 → 돌봄 순으로 보여줄 때)
+ */
+export function groupInOrder<T, K extends string>(
+  items: readonly T[],
+  keyOf: (item: T) => K,
+  order: readonly K[],
+): Array<{ key: K; items: T[] }> {
+  return order
+    .map((key) => ({ key, items: items.filter((item) => keyOf(item) === key) }))
+    .filter((group) => group.items.length > 0);
+}
+
+export interface VaccineMonthLike {
+  recommended_from_months: number;
+  recommended_to_months: number;
+  is_active: boolean;
+  sort_order?: number;
+}
+
+/**
+ * 해당 월령(만 n개월)이 권장 시기 범위에 걸치는 접종.
+ * 개인 일정(접종 완료 여부)은 vaccines/schedule.ts 가 담당하고, 이 함수는 월령별 안내용이다.
+ */
+export function selectVaccinesForMonth<T extends VaccineMonthLike>(vaccines: readonly T[], month: number): T[] {
+  return vaccines
+    .filter((v) => v.is_active && v.recommended_from_months <= month && month <= v.recommended_to_months)
+    .sort(bySortOrder);
+}
+
+/**
  * 곧 관찰될 수 있는 항목: 현재 월령 이후 `lookaheadMonths` 이내에 시작하는 항목
  */
 export function selectUpcoming<T extends MonthRanged>(items: readonly T[], month: number, lookaheadMonths = 2): T[] {

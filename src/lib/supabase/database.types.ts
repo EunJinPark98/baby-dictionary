@@ -47,6 +47,7 @@ export type JourneyStopKind = "start" | "development" | "food" | "tooth" | "cele
 export type FoodCategory = "grain" | "vegetable" | "fruit" | "meat" | "fish" | "egg" | "soy" | "dairy" | "other";
 export type FoodPreference = "good" | "okay" | "dislike";
 export type ActivityCategory = "gross_motor" | "fine_motor" | "cognitive" | "language" | "sensory" | "social";
+export type CareCategory = "feeding" | "sleep" | "health" | "care";
 export type ContentType =
   | "development_item"
   | "journey_stop"
@@ -56,7 +57,8 @@ export type ContentType =
   | "recipe"
   | "activity"
   | "vaccine"
-  | "safety_guide";
+  | "safety_guide"
+  | "care_guide";
 export type FavoriteContentType = "activity" | "recipe" | "food" | "development_item";
 
 // ---------------------------------------------------------------------------
@@ -235,6 +237,21 @@ export type SafetyGuideRow = Timestamps &
     max_month: number;
     summary: string;
     checklist: string[];
+    sort_order: number;
+  };
+
+export type CareGuideRow = Timestamps &
+  ContentMeta & {
+    id: string;
+    slug: string;
+    category: CareCategory;
+    title: string;
+    emoji: string;
+    min_month: number;
+    max_month: number;
+    summary: string;
+    tips: string[];
+    see_doctor: string[];
     sort_order: number;
   };
 
@@ -423,6 +440,7 @@ export type Database = {
         SafetyGuideRow,
         ContentAutoColumns | "emoji" | "trigger_label" | "summary" | "checklist"
       >;
+      care_guides: TableDef<CareGuideRow, ContentAutoColumns | "emoji" | "summary" | "tips" | "see_doctor">;
       content_source_relations: TableDef<
         ContentSourceRelationRow,
         AutoColumns,

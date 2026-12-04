@@ -4,6 +4,7 @@ import { cache } from "react";
 import { getPublicClient } from "@/lib/supabase/public";
 import type {
   ActivityRow,
+  CareGuideRow,
   ContentSourceRow,
   ContentType,
   DevelopmentItemRow,
@@ -148,6 +149,35 @@ export const getSafetyGuides = cache(async (): Promise<SafetyGuideRow[]> => {
   if (!supabase) return [];
   const { data, error } = await supabase.from("safety_guides").select("*").order("sort_order");
   if (error) fail("safety_guides", error);
+  return data;
+});
+
+/**
+ * PostgREST/Postgres "테이블 없음" 오류인지.
+ * 새 기능의 테이블을 운영 DB 에 아직 만들지 않았을 때 사이트 전체가 오류 화면이 되지 않도록 쓴다.
+ */
+export function isMissingTableError(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const code = (error as { code?: unknown }).code;
+  return code === "PGRST205" || code === "42P01";
+}
+
+/** 생활 백과(수유·수면·건강·돌봄). 테이블이 아직 없으면 빈 배열 (supabase/updates 안내 참고) */
+export const getCareGuides = cache(async (): Promise<CareGuideRow[]> => {
+  const supabase = getPublicClient();
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from("care_guides")
+    .select("*")
+    .order("min_month")
+    .order("sort_order");
+  if (error) {
+    if (isMissingTableError(error)) {
+      console.warn("[care_guides] 테이블이 없어요. supabase/updates/2026-12-04_care_guides.sql 을 실행하세요.");
+      return [];
+    }
+    fail("care_guides", error);
+  }
   return data;
 });
 

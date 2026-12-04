@@ -39,7 +39,7 @@ export function PageHeader({ title, description, eyebrow, icon, back, action }: 
 export function SectionTitle({ children, action, id }: { children: ReactNode; action?: ReactNode; id?: string }) {
   return (
     <div className="mb-3 mt-10 flex items-end justify-between gap-3 first:mt-0">
-      <h2 id={id} className="flex items-center gap-2 text-[19px] font-bold text-ink">
+      <h2 id={id} className="flex scroll-mt-24 items-center gap-2 text-[19px] font-bold text-ink">
         <span aria-hidden className="text-[11px] text-gold-500">
           ✦
         </span>

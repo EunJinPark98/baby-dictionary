@@ -9,7 +9,7 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { href: "/today", label: "오늘", icon: "today", match: ["/today", "/week", "/guide", "/safety"] },
+  { href: "/today", label: "오늘", icon: "today", match: ["/today", "/week", "/guide", "/care", "/safety"] },
   { href: "/map", label: "성장지도", icon: "map", match: ["/map"] },
   { href: "/food", label: "이유식", icon: "food", match: ["/food"] },
   { href: "/play", label: "놀이", icon: "play", match: ["/play"] },

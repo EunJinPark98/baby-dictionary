@@ -1,5 +1,6 @@
 import type {
   ActivityCategory,
+  CareCategory,
   DevelopmentDomain,
   DevelopmentStatus,
   FoodCategory,
@@ -86,6 +87,20 @@ export const FOOD_PREFERENCES: Record<FoodPreference, LabelInfo> = {
 };
 
 export const FOOD_PREFERENCE_ORDER: FoodPreference[] = ["good", "okay", "dislike"];
+
+/** 생활 백과 분류 (화면 표시 순서 = CARE_CATEGORY_ORDER) */
+export const CARE_CATEGORIES: Record<CareCategory, LabelInfo & { description: string }> = {
+  feeding: { label: "수유", emoji: "🍼", description: "모유·분유와 먹는 리듬" },
+  sleep: { label: "수면", emoji: "😴", description: "안전한 잠자리와 잠 습관" },
+  health: { label: "건강", emoji: "🩺", description: "열·변·피부 등 살펴볼 점과 진료 신호" },
+  care: { label: "돌봄", emoji: "🛁", description: "목욕·손톱·양치·외출" },
+};
+
+export const CARE_CATEGORY_ORDER: CareCategory[] = ["feeding", "sleep", "health", "care"];
+
+export function isCareCategory(value: string): value is CareCategory {
+  return value in CARE_CATEGORIES;
+}
 
 /** "8~10개월", "12개월", "4개월부터" */
 export function formatMonthRange(min: number, max: number): string {

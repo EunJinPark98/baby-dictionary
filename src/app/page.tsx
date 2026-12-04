@@ -14,7 +14,7 @@ export const metadata = {
 };
 
 const FEATURES: ReadonlyArray<{ icon: NavIconName | "star" | "vaccine"; title: string; description: string; tags: string[] }> = [
-  { icon: "today", title: "오늘의 맞춤 육아 정보", description: "생후 일수·주수·개월 수를 자동으로 계산해 오늘 필요한 것만 골라드려요.", tags: ["발달", "이유식", "놀이", "안전"] },
+  { icon: "today", title: "오늘의 맞춤 육아 정보", description: "생후 일수·주수·개월 수를 자동으로 계산해 오늘 필요한 것만 골라드려요.", tags: ["발달", "수유·수면", "이유식", "건강", "안전"] },
   { icon: "map", title: "성장지도", description: "출생부터 첫돌까지, 우리 아기가 지금 어디쯤 있는지 별자리처럼 보여줘요.", tags: ["지금 여기", "발견한 별"] },
   { icon: "food", title: "이유식", description: "단계별 가이드, 재료 도감, 레시피, 먹어본 재료와 냉장고 레시피 찾기.", tags: ["재료 도감", "냉장고"] },
   { icon: "star", title: "발달 기록", description: "이 시기에 관찰될 수 있는 모습을 편하게 기록해요. 점수나 평가는 없어요.", tags: ["하고 있어요", "아직이에요"] },
@@ -23,14 +23,15 @@ const FEATURES: ReadonlyArray<{ icon: NavIconName | "star" | "vaccine"; title: s
 ];
 
 const FLOW = [
-  { step: "오늘", text: "오늘 필요한 발달·이유식·놀이·접종·안전" },
+  { step: "오늘", text: "오늘 필요한 발달·수면·건강·이유식·놀이·접종·안전" },
   { step: "이번 주", text: "생후 주수별로 매주 새로운 가이드" },
-  { step: "이번 달", text: "월령별 발달과 놀이, 이유식 단계" },
+  { step: "이번 달", text: "그 달의 모든 정보를 한 페이지에 모은 월령별 백과" },
   { step: "앞으로", text: "성장지도에서 다음에 만날 별 미리보기" },
 ] as const;
 
 const EXPLORE = [
-  { href: "/guide", label: "월령별 성장 가이드" },
+  { href: "/guide", label: "월령별 아기 백과" },
+  { href: "/care", label: "생활 백과 (수유·수면·건강·돌봄)" },
   { href: "/food", label: "이유식 가이드" },
   { href: "/food/ingredients", label: "재료 도감" },
   { href: "/food/recipes", label: "이유식 레시피" },

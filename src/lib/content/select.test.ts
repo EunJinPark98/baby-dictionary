@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { locateOnJourney, pickDaily, pickForMonth, pickWeeklyGuide, selectForMonth, selectUpcoming } from "./select";
+import {
+  groupInOrder,
+  locateOnJourney,
+  pickDaily,
+  pickForMonth,
+  pickWeeklyGuide,
+  selectForMonth,
+  selectUpcoming,
+  selectVaccinesForMonth,
+} from "./select";
 
 const items = [
   { id: "a", min_month: 0, max_month: 2, sort_order: 2 },
@@ -97,5 +106,34 @@ describe("locateOnJourney", () => {
       "crawling",
       "steps",
     ]);
+  });
+});
+
+describe("groupInOrder", () => {
+  const guides = [
+    { id: "h1", category: "health" },
+    { id: "f1", category: "feeding" },
+    { id: "x1", category: "unknown" },
+    { id: "h2", category: "health" },
+  ];
+  it("groups by the given order, skipping empty and unknown groups", () => {
+    const groups = groupInOrder(guides, (g) => g.category as "feeding" | "sleep" | "health", ["feeding", "sleep", "health"]);
+    expect(groups.map((g) => g.key)).toEqual(["feeding", "health"]);
+    expect(groups[1].items.map((g) => g.id)).toEqual(["h1", "h2"]);
+  });
+});
+
+describe("selectVaccinesForMonth", () => {
+  const vaccines = [
+    { id: "birth", recommended_from_months: 0, recommended_to_months: 0, is_active: true, sort_order: 10 },
+    { id: "m2", recommended_from_months: 2, recommended_to_months: 2, is_active: true, sort_order: 40 },
+    { id: "m6to18", recommended_from_months: 6, recommended_to_months: 18, is_active: true, sort_order: 5 },
+    { id: "inactive", recommended_from_months: 2, recommended_to_months: 2, is_active: false, sort_order: 1 },
+  ];
+  it("returns active vaccines whose window covers the month, sorted", () => {
+    expect(selectVaccinesForMonth(vaccines, 0).map((v) => v.id)).toEqual(["birth"]);
+    expect(selectVaccinesForMonth(vaccines, 2).map((v) => v.id)).toEqual(["m2"]);
+    expect(selectVaccinesForMonth(vaccines, 12).map((v) => v.id)).toEqual(["m6to18"]);
+    expect(selectVaccinesForMonth(vaccines, 3)).toEqual([]);
   });
 });

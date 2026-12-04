@@ -1,5 +1,5 @@
 import type { ContentType, PublicTable } from "@/lib/supabase/database.types";
-import { ACTIVITY_CATEGORIES, ACTIVITY_CATEGORY_ORDER, DEVELOPMENT_DOMAINS, DEVELOPMENT_DOMAIN_ORDER, FOOD_CATEGORIES, FOOD_CATEGORY_ORDER } from "@/lib/labels";
+import { ACTIVITY_CATEGORIES, ACTIVITY_CATEGORY_ORDER, CARE_CATEGORIES, CARE_CATEGORY_ORDER, DEVELOPMENT_DOMAINS, DEVELOPMENT_DOMAIN_ORDER, FOOD_CATEGORIES, FOOD_CATEGORY_ORDER } from "@/lib/labels";
 
 /**
  * 관리자 콘텐츠 편집 설정.
@@ -256,6 +256,26 @@ export const ADMIN_CONTENT: AdminContentConfig[] = [
       ...monthRange,
       { name: "summary", label: "요약", type: "textarea" },
       { name: "checklist", label: "체크리스트", type: "lines" },
+    ],
+  },
+  {
+    key: "care",
+    table: "care_guides",
+    label: "생활 백과",
+    emoji: "📖",
+    contentType: "care_guide",
+    titleField: "title",
+    subtitle: (row) => `${CARE_CATEGORIES[row.category as keyof typeof CARE_CATEGORIES]?.label ?? row.category} · ${range(row)}`,
+    orderBy: "min_month",
+    fields: [
+      slugField,
+      { name: "title", label: "제목", type: "text", required: true },
+      { name: "category", label: "분류", type: "select", required: true, options: CARE_CATEGORY_ORDER.map((c) => ({ value: c, label: `${CARE_CATEGORIES[c].emoji} ${CARE_CATEGORIES[c].label}` })) },
+      { name: "emoji", label: "이모지", type: "text", required: true },
+      ...monthRange,
+      { name: "summary", label: "요약", type: "textarea", hint: "단정하지 않는 표현을 사용하세요. 약 용량·진단 기준은 적지 마세요." },
+      { name: "tips", label: "이렇게 해 보세요", type: "lines", hint: "한 줄에 하나씩" },
+      { name: "see_doctor", label: "🩺 이럴 땐 진료 상담", type: "lines", hint: "병원에 연락할 신호만 한 줄에 하나씩" },
     ],
   },
   {
