@@ -1,7 +1,6 @@
 # ⭐ 아기별 지도 (Baby Star Map)
 
 > 태어난 날부터 첫돌까지, 우리 아기의 성장 길을 한눈에.
-> 별마마파파의 세 번째 서비스
 
 아기 생년월일을 등록하면 **생후 일수·주수·개월 수를 자동 계산**하고, 그 시기에 필요한 발달·이유식·놀이·예방접종·건강·안전 정보를 자동으로 보여주는 0세 맞춤 성장 가이드입니다.
 
@@ -69,7 +68,6 @@ Supabase 환경변수가 없어도 빌드와 공개 페이지 렌더링은 동�
 | `NEXT_PUBLIC_SUPABASE_URL` | ✅ | Supabase 프로젝트 URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✅ | anon(public) 또는 publishable 키 (RLS 로 보호) |
 | `NEXT_PUBLIC_SITE_URL` | ✅(배포) | 서비스 URL. canonical·OG·인증 메일 링크에 사용 |
-| `NEXT_PUBLIC_AUTH_PROVIDERS` | 선택 | `kakao,google` 처럼 나열하면 소셜 로그인 버튼 표시 |
 
 ---
 
@@ -90,37 +88,31 @@ Supabase 환경변수가 없어도 빌드와 공개 페이지 렌더링은 동�
      - `2026-12-04_care_guides.sql` — 생활 백과(수유·수면·건강·돌봄) 테이블과 샘플 콘텐츠. 실행 전에도 사이트는 동작하며 생활 백과 섹션만 "준비 중"으로 보여요.
      - 새 업데이트 파일은 `npm run db:bundle` 이 `scripts/bundle-sql.mjs` 의 `UPDATES` 목록으로 만듭니다.
 3. **RLS 검증 (권장)**: SQL Editor 에서 `supabase/tests/rls_check.sql` 실행 → `RLS OK`, `RLS owner OK`, `RLS admin OK`, `RLS anon OK`, `RLS account deletion OK` NOTICE 확인. (트랜잭션 롤백되어 데이터가 남지 않음)
-4. **Auth → URL Configuration**
-   - Site URL: 배포 도메인 (예: `https://your-domain.com`)
-   - Redirect URLs: `http://localhost:3000/auth/callback`, `https://your-domain.com/auth/callback`
+4. **로그인 기능은 없습니다.** 이메일·소셜 로그인, 가입, 비밀번호 화면을 두지 않습니다.
 5. **Auth → Sign In / Providers → "Allow anonymous sign-ins" 켜기 (필수)**: 사용자는 로그인 없이 생년월일만 입력해 시작합니다. 이때 앱이 게스트(익명) 세션을 만들어 기록을 저장하며, 게스트도 `auth.uid()` 를 가지므로 RLS 가 그대로 적용됩니다. 꺼져 있으면 시작 화면에서 "지금은 바로 시작할 수 없어요" 가 표시됩니다. 게스트 기록은 그 브라우저(세션 쿠키)에 연결되므로, 브라우저 데이터를 지우면 다시 볼 수 없습니다. 남용이 걱정되면 Auth → Attack Protection 에서 CAPTCHA 를 켜거나 익명 가입 rate limit 을 조정하세요.
-   - **Auth → Providers → Email**: 관리자(/admin) 로그인용으로 활성화. 이메일 인증(Confirm email)을 켜면 가입 후 메일 링크 → `/auth/callback` → `/onboarding` 으로 이동합니다.
 6. **Storage**: 마이그레이션이 비공개 버킷 `baby-photos` 와 정책을 생성합니다 (경로 `{user_id}/...`, 본인만 접근, 화면에는 1시간 만료 signed URL).
-7. **관리자 지정**: 가입 후 SQL Editor 에서
+7. **관리자 지정 (로그인 없이)**: 관리자로 쓸 브라우저에서 아기를 한 번 등록한 뒤 [설정 → 관리자 지정용 ID]의 값을 복사해 SQL Editor 에서
    ```sql
-   update public.profiles set role = 'admin'
-   where id = (select id from auth.users where email = 'you@example.com');
+   update public.profiles set role = 'admin' where id = '<복사한 ID>';
    ```
-   사용자는 스스로 role 을 바꿀 수 없습니다(컬럼 권한 + RLS).
-8. (선택) **카카오/Google 로그인**: Supabase Auth 에서 provider 를 켜고 `NEXT_PUBLIC_AUTH_PROVIDERS=kakao,google` 설정. 코드 수정은 필요 없습니다.
+   그 브라우저에서 `/admin` 이 열립니다. 권한이 없는 세션에는 404 로 보입니다. 브라우저 데이터를 지우면 다시 지정해야 합니다. 사용자는 스스로 role 을 바꿀 수 없습니다(컬럼 권한 + RLS).
 
 ### 도메인 없이 테스트 URL 만들기 (약 10분, 무료)
 
 도메인이 없어도 Vercel 이 `https://<프로젝트명>.vercel.app` 주소를 줍니다.
 
 1. [supabase.com](https://supabase.com) 에서 무료 프로젝트 생성 → SQL Editor 에서 `supabase/setup_all.sql` (마이그레이션 2개 + seed 묶음) 전체를 붙여넣고 Run
-2. Authentication → Providers → Email 에서 **Confirm email 을 끄면** 가입 즉시 로그인되어 테스트가 편해요 (공개 전 다시 켜기)
-3. [vercel.com](https://vercel.com) → Add New Project → GitHub 저장소 `baby-dictionary` 선택, 브랜치 `claude/baby-star-map-mvp`
+2. Authentication → Sign In / Providers 에서 **Allow anonymous sign-ins** 켜기
+3. [vercel.com](https://vercel.com) → Add New Project → GitHub 저장소 `baby-dictionary` 선택, 브랜치 `main`
 4. Environment Variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` → Deploy (`NEXT_PUBLIC_SITE_URL` 은 비워두면 vercel.app 주소를 자동 사용)
-5. Supabase Authentication → URL Configuration 의 Site URL 과 Redirect URLs 에 `https://<프로젝트명>.vercel.app` 와 `https://<프로젝트명>.vercel.app/auth/callback` 추가
 
-Supabase 없이 배포해도 빌드는 되지만, 로그인·기록 기능은 동작하지 않고 콘텐츠도 비어 보여요.
+Supabase 없이 배포해도 빌드는 되지만, 기록 기능은 동작하지 않고 콘텐츠도 비어 보여요.
 
 ### Vercel 배포
 
 1. 저장소 import → Framework: Next.js (기본값)
-2. Environment Variables 에 위 3개(+선택 1개) 입력
-3. 배포 후 Supabase Auth 의 Site URL / Redirect URLs 에 배포 도메인 추가
+2. Environment Variables 에 위 3개 입력
+3. Settings → Environments → Production 의 브랜치가 `main` 인지 확인 (현재 운영 배포는 `claude/baby-star-map-mvp` 브랜치를 따라가므로 두 브랜치를 함께 올립니다)
 
 ---
 
@@ -130,8 +122,8 @@ Supabase 없이 배포해도 빌드는 되지만, 로그인·기록 기능은 �
 src/
 ├─ app/
 │  ├─ page.tsx                 랜딩 (SEO, JSON-LD)
-│  ├─ (auth)/login, signup     이메일 로그인/가입 (+소셜 확장)
-│  ├─ auth/callback/route.ts   이메일 인증/OAuth 콜백 (PKCE code, token_hash)
+│  ├─ (auth)/goodbye           모든 기록 삭제 후 안내
+│  ├─ (app)/terms, privacy     이용약관 · 개인정보처리방침
 │  ├─ onboarding/              아기 등록 (추가 등록: ?add=1)
 │  ├─ (app)/                   앱 셸(상단/하단 네비)
 │  │  ├─ today/                ★ 오늘: 6개 맞춤 카드 + 이번 주 + 성장 여행
@@ -156,7 +148,7 @@ src/
 │  ├─ validation/              입력 검증 (아기, 기록)
 │  ├─ admin/                   관리자 필드 설정·파서
 │  ├─ queries/                 Supabase 조회 (content: 공개/캐시, baby·records: 세션/RLS)
-│  ├─ actions/                 Server Actions (auth, baby, records, admin)
+│  ├─ actions/                 Server Actions (account, baby, records, admin)
 │  └─ supabase/                server / client / public / proxy 클라이언트, DB 타입
 └─ proxy.ts                    세션 갱신 + 개인 경로 보호 + X-Robots-Tag noindex
 supabase/
@@ -197,7 +189,7 @@ supabase/
 
 1. **콘텐츠 검증**: 예방접종 일정을 질병관리청 최신 표준예방접종일정표로 검증 → `data_reference_date`/`reviewed_at` 입력, `is_sample` 해제. 발달·이유식·안전·**생활 백과(특히 건강의 진료 신호)** 콘텐츠 전문가 검토.
 2. 주차별 가이드(현재 일부 주차만) 0~52주 전체 작성.
-3. 비밀번호 재설정, 계정 탈퇴(데이터 일괄 삭제) 화면.
+3. 다른 기기로 기록 옮기기 (로그인 없이: 내보내기/가져오기 코드).
 4. 첫돌 "첫 번째 성장지도" 이미지/PDF 공유 (`baby_milestones` 기반).
 5. PWA Service Worker(오프라인), 접종·주차 알림.
 6. 공동 양육자 초대 (`owns_baby()` 확장).

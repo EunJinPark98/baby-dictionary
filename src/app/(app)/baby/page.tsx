@@ -22,7 +22,7 @@ const MENU = [
 ] as const;
 
 export default async function BabyPage({ searchParams }: PageProps<"/baby">) {
-  const { baby, babies, age, today, user } = await getBabyContext();
+  const { baby, babies, age, today } = await getBabyContext();
   const [photoUrl, params] = await Promise.all([getSignedPhotoUrl(baby.photo_path), searchParams]);
 
   return (
@@ -84,12 +84,12 @@ export default async function BabyPage({ searchParams }: PageProps<"/baby">) {
         + 아기 추가하기
       </Link>
 
-      <SectionTitle>계정</SectionTitle>
+      <SectionTitle>설정</SectionTitle>
       <Link href="/settings" className="card-night flex min-h-14 items-center justify-between rounded-[var(--radius-card)] border px-4 py-3 shadow-[var(--shadow-soft)]">
         <span>
           <span className="block font-semibold text-ink">⚙ 설정</span>
           <span className="block text-[13px] text-ink-faint">
-            {user.is_anonymous ? "화면 테마 · 기록 관리" : `${user.email ?? ""} · 화면 테마 · 비밀번호 · 로그아웃 · 탈퇴`}
+            화면 테마 · 기록 관리 · 이용약관
           </span>
         </span>
         <span aria-hidden className="text-ink-faint">

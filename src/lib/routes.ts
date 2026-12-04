@@ -21,11 +21,8 @@ export const PRIVATE_PATH_PREFIXES = [
  */
 export const GUEST_START_PATH = "/onboarding";
 
-/** 이메일 로그인이 필요한 페이지 (게스트 시작 대신 /login 으로 보낸다) */
-export const LOGIN_REQUIRED_PREFIXES = ["/admin"] as const;
-
-/** 이메일 계정으로 로그인한 사용자가 접근하면 /today 로 보내는 페이지 (게스트는 그대로 둔다) */
-export const AUTH_PAGES = ["/login", "/signup"] as const;
+/** 세션이 없을 때 시작 화면으로 보내지 않고 그대로 두는 페이지 (관리자 페이지는 권한이 없으면 404) */
+export const NO_REDIRECT_PREFIXES = ["/admin"] as const;
 
 export function matchesPrefix(pathname: string, prefixes: readonly string[]): boolean {
   return prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
@@ -37,16 +34,9 @@ export function isPrivatePath(pathname: string): boolean {
 
 /**
  * 세션이 없을 때 보낼 곳. null 이면 그대로 둔다.
- * 관리자 페이지는 이메일 로그인, 그 밖의 개인 페이지는 생년월일 입력(게스트 시작) 화면으로 보낸다.
+ * 로그인 화면은 없다: 개인 페이지는 생년월일 입력(게스트 시작) 화면으로 보낸다.
  */
 export function signedOutRedirect(pathname: string): string | null {
-  if (!isPrivatePath(pathname) || matchesPrefix(pathname, [GUEST_START_PATH])) return null;
-  if (matchesPrefix(pathname, LOGIN_REQUIRED_PREFIXES)) return "/login";
+  if (!isPrivatePath(pathname) || matchesPrefix(pathname, [GUEST_START_PATH, ...NO_REDIRECT_PREFIXES])) return null;
   return GUEST_START_PATH;
-}
-
-/** 오픈 리다이렉트 방지: 내부 경로만 허용 */
-export function safeNextPath(value: string | null | undefined, fallback = "/today"): string {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) return fallback;
-  return value;
 }

@@ -49,6 +49,10 @@ export default async function OnboardingPage({ searchParams }: PageProps<"/onboa
               기록은 지금 쓰는 브라우저에 연결돼요.
             </>
           )}
+          <br />
+          <Link href="/privacy" className="inline-flex min-h-9 items-center underline underline-offset-2 hover:text-gold-700">
+            개인정보처리방침
+          </Link>
         </p>
       </main>
     </div>

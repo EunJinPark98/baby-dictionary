@@ -58,22 +58,10 @@ export function requireSupabasePublicEnv(): SupabasePublicEnv {
   return env;
 }
 
-/** canonical / OG / 이메일 인증 링크에 쓰는 서비스 기본 URL (끝 슬래시 없음) */
+/** canonical / OG 에 쓰는 서비스 기본 URL (끝 슬래시 없음) */
 export function getSiteUrl(): string {
   const configured = process.env.NEXT_PUBLIC_SITE_URL;
   if (configured) return configured.replace(/\/+$/, "");
   if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
   return "http://localhost:3000";
-}
-
-export type OAuthProvider = "kakao" | "google";
-const SUPPORTED_OAUTH_PROVIDERS: readonly OAuthProvider[] = ["kakao", "google"];
-
-/** 활성화된 소셜 로그인 목록. Supabase Auth 에서 provider 를 켠 뒤 env 에 추가하면 버튼이 나타난다. */
-export function getEnabledOAuthProviders(): OAuthProvider[] {
-  const raw = process.env.NEXT_PUBLIC_AUTH_PROVIDERS ?? "";
-  return raw
-    .split(",")
-    .map((p) => p.trim().toLowerCase())
-    .filter((p): p is OAuthProvider => (SUPPORTED_OAUTH_PROVIDERS as readonly string[]).includes(p));
 }

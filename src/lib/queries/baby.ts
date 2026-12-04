@@ -37,17 +37,12 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   };
 });
 
-/** 세션(이메일 계정 또는 게스트)이 없으면 생년월일 입력 화면으로 보낸다. */
+/** 세션(생년월일 입력으로 만든 게스트 세션)이 없으면 생년월일 입력 화면으로 보낸다. */
 export const requireUser = cache(async (): Promise<SessionUser> => {
   const user = await getCurrentUser();
   if (!user) redirect("/onboarding");
   return user;
 });
-
-/** 생년월일만 입력하고 시작한 게스트(Supabase 익명 로그인) 인지 */
-export function isGuestUser(user: SessionUser): boolean {
-  return user.is_anonymous;
-}
 
 export const getBabies = cache(async (): Promise<BabyRow[]> => {
   const supabase = await createClient();

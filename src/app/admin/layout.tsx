@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/layout/logo";
 import { getCurrentUser, getIsAdmin } from "@/lib/queries/baby";
@@ -7,10 +7,12 @@ import { privateMetadata } from "@/lib/seo";
 
 export const metadata = privateMetadata("관리자");
 
-/** 관리자 전용. 권한이 없으면 존재 자체를 드러내지 않도록 404. (쓰기 권한은 RLS 가 최종 강제) */
+/**
+ * 관리자 전용. 로그인 화면은 없다: 이 브라우저의 세션(profiles.role = 'admin')으로만 들어온다.
+ * 권한이 없으면 존재 자체를 드러내지 않도록 404. (쓰기 권한은 RLS 가 최종 강제)
+ */
 export default async function AdminLayout({ children }: { children: ReactNode }) {
-  if (!(await getCurrentUser())) redirect("/login?next=/admin");
-  if (!(await getIsAdmin())) notFound();
+  if (!(await getCurrentUser()) || !(await getIsAdmin())) notFound();
 
   return (
     <div className="min-h-dvh bg-night">

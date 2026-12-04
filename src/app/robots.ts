@@ -9,7 +9,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: [...PRIVATE_PATH_PREFIXES, "/login", "/auth/"],
+        disallow: [...PRIVATE_PATH_PREFIXES],
       },
     ],
     sitemap: `${getSiteUrl()}/sitemap.xml`,

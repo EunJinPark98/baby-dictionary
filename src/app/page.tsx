@@ -94,8 +94,7 @@ export default function LandingPage() {
             <Star className="absolute -right-2 top-5 size-5 animate-twinkle" />
             <Star className="absolute -left-1 bottom-7 size-3.5 animate-twinkle [animation-delay:1s]" />
           </div>
-          <p className="mt-7 text-[13px] font-bold tracking-[0.2em] text-gold-400">별마마파파의 세 번째 서비스</p>
-          <h1 className="text-gold-gradient mt-3 text-[44px] font-bold leading-tight drop-shadow-[0_0_34px_rgb(245_197_66/0.25)] md:text-[56px]">
+          <h1 className="text-gold-gradient mt-7 text-[44px] font-bold leading-tight drop-shadow-[0_0_34px_rgb(245_197_66/0.25)] md:text-[56px]">
             아기별 지도
           </h1>
           <StarRule className="my-6" />
